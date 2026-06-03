@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=6.0, user-scalable=yes"/>
 <title>FGC Heat & Mass Balance</title>
 <style>
 :root{--bg:#0f172a;--panel:#18243b;--line:#2b3b56;--ink:#e6edf6;--mut:#90a3bd;--accent:#38bdf8;--good:#34d399;
@@ -29,7 +29,9 @@ main{padding:10px 14px 40px}
 .kpi .v{font-size:17px;font-weight:700;color:#fff}.kpi .v small{font-size:10.5px;color:var(--mut);font-weight:500}
 .kpi .l{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .wrap{background:#0a1322;border:1px solid var(--line);border-radius:12px;padding:4px;overflow:auto;-webkit-overflow-scrolling:touch}
-#canvas{position:relative;width:1660px;height:880px}
+#canvasOuter{position:relative}
+#canvas{position:relative;width:1660px;height:880px;transform-origin:top left}
+.zoombar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 2px 6px}
 #svgHost,#ptHost{position:absolute;top:0;left:0}
 #svgHost svg{display:block;width:1660px;height:880px}
 #tsHost svg{display:block;width:100%;height:auto;min-width:1000px}
@@ -80,7 +82,8 @@ main{padding:10px 14px 40px}
 <main>
   <section id="hmbd" class="view on">
     <div class="kpis" id="kpis"></div>
-    <div class="wrap"><div id="canvas"><div id="svgHost"></div><div id="ptHost"></div></div></div>
+    <div class="zoombar"><button id="hbFit">พอดีจอ</button><button id="hbZin">＋ ซูม</button><button id="hbZout">－ ซูม</button><span class="note" style="margin-left:4px">มือถือ: ลากเลื่อนดู · ปุ่มหรือจีบนิ้วเพื่อซูม</span></div>
+    <div class="wrap"><div id="canvasOuter"><div id="canvas"><div id="svgHost"></div><div id="ptHost"></div></div></div></div>
     <div class="legend">
       <span><i style="background:var(--steam)"></i>Main / HP steam</span>
       <span><i style="background:var(--rh)"></i>Reheat (CRH/HRH)</span>
@@ -699,5 +702,15 @@ document.querySelectorAll('#perSeg button').forEach(b=>b.onclick=()=>{document.q
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render();});
 document.getElementById('resetBtn').onclick=()=>{edits={};render();};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.getElementById(b.dataset.v).classList.add('on');});
+// ---- HMBD diagram zoom (mobile) ----
+let diagZoom=1;
+function applyDiag(){const c=document.getElementById('canvas'),o=document.getElementById('canvasOuter');if(!c||!o)return;c.style.transform='scale('+diagZoom+')';o.style.width=(1660*diagZoom)+'px';o.style.height=(880*diagZoom)+'px';}
+function fitDiag(){const w=document.querySelector('#hmbd .wrap');if(!w)return;diagZoom=Math.max(0.2,Math.min(1,(w.clientWidth-14)/1660));applyDiag();}
+(function(){const zi=document.getElementById('hbZin'),zo=document.getElementById('hbZout'),zf=document.getElementById('hbFit');
+ if(zi)zi.onclick=()=>{diagZoom=Math.min(3,diagZoom*1.25);applyDiag();};
+ if(zo)zo.onclick=()=>{diagZoom=Math.max(0.2,diagZoom/1.25);applyDiag();};
+ if(zf)zf.onclick=fitDiag;
+ window.addEventListener('resize',()=>{if(diagZoom<=1)fitDiag();});})();
+setTimeout(fitDiag,60);
 render();
 </script></body></html>
